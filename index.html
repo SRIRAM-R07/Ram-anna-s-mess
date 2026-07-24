@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ram Anna's Mess — Hostel Food Delivery, Coimbatore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --leaf:#2F5F3A; --leaf-dark:#20401F; --rice:#F7F3E8; --steel:#E7E5DD;
+    --turmeric:#E3A008; --brick:#B33F2E; --ink:#2A1E12;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{font-family:'Inter',sans-serif; background:var(--rice); color:var(--ink)}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif}
+  .mono{font-family:'JetBrains Mono',monospace}
+  a{color:inherit}
+
+  /* Hero */
+  header.hero{background:linear-gradient(160deg,var(--leaf),var(--leaf-dark)); color:var(--rice); padding:50px 20px 60px; text-align:center}
+  header.hero h1{font-size:clamp(1.8rem,5vw,3rem)}
+  header.hero p{margin-top:10px; opacity:.85}
+  .college-picker{max-width:520px; margin:26px auto 0; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25);
+    border-radius:12px; padding:18px; text-align:left}
+  .college-picker label{font-size:.85rem; opacity:.8}
+  .college-picker select{width:100%; padding:10px; margin-top:6px; border-radius:8px; border:none; font:inherit}
+
+  main{max-width:1050px; margin:0 auto; padding:36px 18px 100px}
+  section{margin-bottom:44px}
+  section h2{font-size:1.5rem; color:var(--leaf-dark); margin-bottom:16px; border-bottom:2px dashed var(--turmeric); padding-bottom:8px}
+
+  /* Menu */
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px}
+  .item{background:#fff; border-radius:10px; padding:16px; box-shadow:0 3px 10px rgba(0,0,0,.06)}
+  .item .tag{font-size:1.4rem}
+  .item h3{font-size:1rem; margin:6px 0 2px}
+  .item .price{color:var(--brick); font-weight:700}
+  .qty{display:flex; align-items:center; justify-content:space-between; margin-top:10px}
+  .qty button{width:32px; height:32px; border:none; border-radius:6px; background:var(--steel); font-size:1.1rem; cursor:pointer}
+  .qty span{min-width:24px; text-align:center; font-weight:600}
+
+  /* Cart / order */
+  .order-box{background:#fff; border-radius:12px; padding:20px; box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  .cartRow{display:flex; justify-content:space-between; padding:6px 0; font-size:.92rem; border-bottom:1px solid #eee}
+  .totalRow{display:flex; justify-content:space-between; font-weight:700; margin-top:10px; font-size:1.1rem}
+  .empty{color:#888; font-size:.9rem}
+
+  /* Payment */
+  .pay-methods{display:flex; gap:10px; margin:16px 0; flex-wrap:wrap}
+  .pay-methods label{flex:1; min-width:130px; border:2px solid var(--steel); border-radius:10px; padding:12px; text-align:center;
+    cursor:pointer; font-size:.9rem; font-weight:600}
+  .pay-methods input{display:none}
+  .pay-methods input:checked + span{color:var(--leaf-dark)}
+  .pay-methods label:has(input:checked){border-color:var(--leaf); background:#eef6ee}
+  #upiBox{display:none; margin-bottom:14px}
+  #upiBox input{width:100%; padding:10px; border-radius:8px; border:1px solid #ccc}
+  .wallet-note{font-size:.85rem; color:#555; margin-top:4px}
+
+  /* Address form */
+  .addr-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px}
+  .order-box label{display:block; font-size:.8rem; color:#666; margin-bottom:4px}
+  .order-box input[type=text], .order-box input[type=tel]{width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font:inherit}
+
+  /* QR code */
+  #qrWrap{margin-top:14px; text-align:center; background:var(--rice); border-radius:10px; padding:16px; border:1px dashed var(--turmeric)}
+  #qrcode{display:inline-block}
+  .qr-hint{font-size:.85rem; color:#555; margin-top:8px}
+  .place-btn{width:100%; padding:14px; margin-top:14px; background:var(--brick); color:#fff; border:none; border-radius:10px;
+    font-weight:700; font-size:1rem; cursor:pointer}
+  .place-btn:hover{background:#932f22}
+
+  /* Delivery partner + tracking */
+  .partner-card{display:flex; gap:14px; align-items:center; background:#fff; border-radius:12px; padding:16px; box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  .partner-card .avatar{width:52px; height:52px; border-radius:50%; background:var(--turmeric); display:flex; align-items:center; justify-content:center; font-size:1.4rem}
+  .partner-card .meta{flex:1}
+  .partner-card .meta b{display:block}
+  .track-wrap{margin-top:16px; background:#fff; border-radius:12px; padding:16px; box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  .track-wrap svg{width:100%; height:110px}
+  #rider{offset-path:path('M20,80 C150,10 300,150 480,40'); animation:ride linear forwards}
+  @keyframes ride{ from{offset-distance:0%} to{offset-distance:100%} }
+  #eta{text-align:center; font-weight:700; margin-top:8px; color:var(--leaf-dark)}
+  #trackStatus{text-align:center; font-size:.85rem; color:#777; margin-top:2px}
+
+  footer{text-align:center; padding:22px; font-size:.85rem; color:#888}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>🍛 Ram Anna's Mess</h1>
+  <p>Home-style meals delivered to your hostel block, anywhere in Coimbatore.</p>
+  <div class="college-picker">
+    <label for="college">Deliver to which college?</label>
+    <select id="college"></select>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Today's Menu</h2>
+    <div class="grid" id="menuGrid"></div>
+  </section>
+
+  <section>
+    <h2>Delivery Address</h2>
+    <div class="order-box">
+      <div class="addr-grid">
+        <div><label>Full name</label><input type="text" id="addrName" placeholder="e.g. Sriram R"></div>
+        <div><label>Phone number</label><input type="tel" id="addrPhone" placeholder="10-digit mobile"></div>
+        <div><label>Hostel / block</label><input type="text" id="addrHostel" placeholder="e.g. Boys Hostel Block C"></div>
+        <div><label>Room no.</label><input type="text" id="addrRoom" placeholder="e.g. 214"></div>
+      </div>
+      <div style="margin-top:12px"><label>Landmark (optional)</label><input type="text" id="addrLandmark" placeholder="e.g. Near main gate security"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your Order</h2>
+    <div class="order-box">
+      <div id="cartItems"><p class="empty">No items added yet — pick something above.</p></div>
+      <div class="totalRow"><span>Total</span><span class="mono">₹<span id="total">0</span></span></div>
+
+      <div class="pay-methods">
+        <label><input type="radio" name="pay" value="wallet" checked onchange="switchPay()"><span>💰 Wallet</span></label>
+        <label><input type="radio" name="pay" value="upi" onchange="switchPay()"><span>📲 UPI</span></label>
+        <label><input type="radio" name="pay" value="cash" onchange="switchPay()"><span>💵 Cash on Delivery</span></label>
+      </div>
+      <div class="wallet-note" id="walletNote">Wallet balance: ₹250</div>
+      <div id="upiBox">
+        <input type="text" id="upiId" placeholder="yourname@upi">
+        <div id="qrWrap" style="display:none">
+          <div id="qrcode"></div>
+          <p class="qr-hint">Scan with any UPI app to pay <span class="mono" id="qrAmount">₹0</span></p>
+        </div>
+      </div>
+
+      <button class="place-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </section>
+
+  <section id="trackSection" style="display:none">
+    <h2>Delivery Partner</h2>
+    <div class="partner-card">
+      <div class="avatar">🛵</div>
+      <div class="meta">
+        <b id="pName"></b>
+        <span id="pVehicle" class="mono"></span> · <span id="pRating"></span>★
+      </div>
+      <a id="pCall" href="#">📞 Call</a>
+    </div>
+    <div class="track-wrap">
+      <svg viewBox="0 0 500 160">
+        <path d="M20,80 C150,10 300,150 480,40" fill="none" stroke="#ccc" stroke-width="4" stroke-dasharray="6 6"/>
+        <text x="8" y="105" font-size="20">🍲</text>
+        <text x="465" y="65" font-size="20">🏫</text>
+        <text id="rider" x="-10" y="10" font-size="22">🛵</text>
+      </svg>
+      <div id="eta">Arriving in 20 min</div>
+      <div id="trackStatus">Live location updates as your rider moves</div>
+    </div>
+  </section>
+</main>
+
+<footer>Ram Anna's Mess · Serving hostels across Coimbatore · Powered by hunger</footer>
+
+<script>
+const colleges = ["PSG College of Technology","Coimbatore Institute of Technology (CIT)","Kumaraguru College of Technology",
+"Sri Krishna College of Engineering and Technology (SKCET)","Sri Ramakrishna Engineering College","KPR Institute of Engineering and Technology",
+"Karpagam College of Engineering","Dr. N.G.P. Institute of Technology","RVS College of Engineering and Technology",
+"Government College of Technology (GCT)","Bannari Amman Institute of Technology","Hindusthan College of Engineering and Technology"];
+document.getElementById('college').innerHTML = colleges.map(c=>`<option>${c}</option>`).join('');
+
+const menu = [
+  {n:'Veg Meals (Full)',p:60,t:'🌿'}, {n:'Sambar Rice',p:40,t:'🌿'}, {n:'Curd Rice',p:35,t:'🌿'},
+  {n:'Chapati + Kurma',p:45,t:'🌿'}, {n:'Dosa + Chutney',p:30,t:'🌿'}, {n:'Idli (4pcs) + Sambar',p:30,t:'🌿'},
+  {n:'Parotta (2) + Salna',p:40,t:'🌿'}, {n:'Gobi Manchurian',p:70,t:'🌿'}, {n:'Chicken Biryani',p:120,t:'🍗'},
+  {n:'Chicken 65',p:90,t:'🍗'}, {n:'Egg Fried Rice',p:70,t:'🥚'}, {n:'Buttermilk',p:15,t:'🌿'}
+];
+const grid = document.getElementById('menuGrid');
+grid.innerHTML = menu.map((m,i)=>`
+  <div class="item">
+    <div class="tag">${m.t}</div><h3>${m.n}</h3>
+    <div class="price mono">₹${m.p}</div>
+    <div class="qty">
+      <button onclick="changeQty(${i},-1)">−</button>
+      <span id="q${i}">0</span>
+      <button onclick="changeQty(${i},1)">+</button>
+    </div>
+  </div>`).join('');
+
+let cart = {};
+function changeQty(i,d){
+  cart[i] = Math.max(0,(cart[i]||0)+d);
+  document.getElementById('q'+i).textContent = cart[i];
+  renderCart();
+}
+function renderCart(){
+  let rows='', total=0;
+  for(const i in cart){
+    if(cart[i]<=0) continue;
+    const m = menu[i]; total += m.p*cart[i];
+    rows += `<div class="cartRow"><span>${m.n} ×${cart[i]}</span><span class="mono">₹${m.p*cart[i]}</span></div>`;
+  }
+  document.getElementById('cartItems').innerHTML = rows || '<p class="empty">No items added yet — pick something above.</p>';
+  document.getElementById('total').textContent = total;
+}
+
+function switchPay(){
+  const val = document.querySelector('input[name=pay]:checked').value;
+  document.getElementById('upiBox').style.display = val==='upi' ? 'block' : 'none';
+  document.getElementById('walletNote').style.display = val==='wallet' ? 'block' : 'none';
+  document.getElementById('qrWrap').style.display = 'none';
+}
+
+const MERCHANT_UPI = 'ramannasmess@okhdfcbank'; // TODO: replace with the real receiving UPI ID
+let qr;
+function showUpiQr(amount){
+  const note = `Ram Anna's Mess Order`;
+  const upiLink = `upi://pay?pa=${MERCHANT_UPI}&pn=${encodeURIComponent("Ram Anna's Mess")}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+  document.getElementById('qrcode').innerHTML = '';
+  qr = new QRCode(document.getElementById('qrcode'), {text: upiLink, width:160, height:160});
+  document.getElementById('qrAmount').textContent = `₹${amount}`;
+  document.getElementById('qrWrap').style.display = 'block';
+}
+
+const riders = [
+  {name:'Saravanan', v:'TVS Jupiter', r:4.7},
+  {name:'Muthu Kumar', v:'Honda Activa', r:4.8},
+  {name:'Karthik', v:'Hero Splendor', r:4.6},
+  {name:'Ravi', v:'Suzuki Access 125', r:4.9}
+];
+
+document.getElementById('upiId').addEventListener('input', ()=>{
+  const total = Number(document.getElementById('total').textContent);
+  if(total>0 && /^[\w.\-]+@[\w]+$/.test(document.getElementById('upiId').value)) showUpiQr(total);
+  else document.getElementById('qrWrap').style.display = 'none';
+});
+
+function placeOrder(){
+  const total = Number(document.getElementById('total').textContent);
+  if(total===0){ alert('Add at least one item first.'); return; }
+
+  const name = document.getElementById('addrName').value.trim();
+  const phone = document.getElementById('addrPhone').value.trim();
+  const hostel = document.getElementById('addrHostel').value.trim();
+  const room = document.getElementById('addrRoom').value.trim();
+  if(!name || !hostel || !room){ alert('Fill in your name, hostel/block and room number so the rider can find you.'); return; }
+  if(!/^[6-9]\d{9}$/.test(phone)){ alert('Enter a valid 10-digit phone number.'); return; }
+
+  const pay = document.querySelector('input[name=pay]:checked').value;
+  if(pay==='wallet' && total>250){ alert('Wallet balance is only ₹250 — top up or choose another payment method.'); return; }
+  if(pay==='upi'){
+    if(!/^[\w.\-]+@[\w]+$/.test(document.getElementById('upiId').value)){ alert('Enter a valid UPI ID (e.g. name@bank).'); return; }
+    showUpiQr(total);
+  }
+
+  const college = document.getElementById('college').value;
+  const rider = riders[Math.floor(Math.random()*riders.length)];
+  document.getElementById('pName').textContent = rider.name;
+  document.getElementById('pVehicle').textContent = rider.v;
+  document.getElementById('pRating').textContent = rider.r;
+  document.getElementById('pCall').href = 'tel:+91XXXXXXXXXX';
+
+  const track = document.getElementById('trackSection');
+  track.style.display = 'block';
+  track.scrollIntoView({behavior:'smooth'});
+
+  const riderEl = document.getElementById('rider');
+  riderEl.style.animation = 'none'; void riderEl.offsetWidth; riderEl.style.animation = 'ride 18s linear forwards';
+
+  let mins = 20;
+  document.getElementById('eta').textContent = `Arriving in ${mins} min`;
+  document.getElementById('trackStatus').textContent = `Heading to ${name}, ${hostel} Room ${room}, ${college}`;
+  clearInterval(window._etaTimer);
+  window._etaTimer = setInterval(()=>{
+    mins--;
+    if(mins<=0){ document.getElementById('eta').textContent = '🎉 Delivered!'; clearInterval(window._etaTimer); return; }
+    document.getElementById('eta').textContent = `Arriving in ${mins} min`;
+  }, 3000);
+
+  cart = {}; menu.forEach((_,i)=>document.getElementById('q'+i).textContent='0'); renderCart();
+}
+switchPay();
+</script>
+</body>
+</html>
